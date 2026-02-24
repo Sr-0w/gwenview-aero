@@ -40,7 +40,7 @@ protected:
 #endif
 };
 
-GlassWindow::GlassWindow(QWidget *parent) : QMainWindow(parent) {
+GlassWindow::GlassWindow() : KXmlGuiWindow() {
     this->setObjectName("mainWindow");
 }
 
@@ -56,7 +56,7 @@ void GlassWindow::showEvent(QShowEvent *event) {
 #endif
 }
 
-WindowWithChin::WindowWithChin(QWidget *parent) : GlassWindow(parent) {
+WindowWithChin::WindowWithChin() : GlassWindow() {
     setAttribute(Qt::WA_TranslucentBackground, true);
     setAttribute(Qt::WA_NoSystemBackground, true);
 

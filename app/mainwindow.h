@@ -26,6 +26,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 // KF
 #include <KXmlGuiWindow>
 
+#include "aero_components/WindowWithChin.hpp"
+
 class QModelIndex;
 
 class QUrl;
@@ -37,7 +39,7 @@ namespace Gwenview
 class ViewMainPage;
 class ContextManager;
 
-class MainWindow : public KXmlGuiWindow
+class MainWindow : public Aero::WindowWithChin
 {
     Q_OBJECT
 public:

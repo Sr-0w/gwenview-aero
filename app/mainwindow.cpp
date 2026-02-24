@@ -101,6 +101,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "splitter.h"
 #include "startmainpage.h"
 #include "thumbnailviewhelper.h"
+#include "aero_components/BottomControls.hpp"
 #include <lib/archiveutils.h>
 #include <lib/contextmanager.h>
 #include <lib/disabledactionshortcutmonitor.h>
@@ -156,6 +157,7 @@ struct MainWindowState {
 
 Layout of the main window looks like this:
 
+centralWidget:
 .-mCentralSplitter-----------------------------.
 |.-mSideBar--. .-mContentWidget---------------.|
 ||           | |.-mSaveBar-------------------.||
@@ -169,6 +171,12 @@ Layout of the main window looks like this:
 ||           | |'----------------------------'||
 |'-----------' '------------------------------'|
 '----------------------------------------------'
+chin:
+.----------------------------------------------.
+|             .-----------------.              |
+|             | mBottomControls |              |
+|             '-----------------'              |
+'----------------------------------------------'
 
 */
 struct MainWindow::Private {
@@ -176,6 +184,7 @@ struct MainWindow::Private {
     MainWindow *q = nullptr;
     QSplitter *mCentralSplitter = nullptr;
     QWidget *mContentWidget = nullptr;
+    Aero::SevenPhotoBottomControls *mBottomControls = nullptr;
     ViewMainPage *mViewMainPage = nullptr;
     KUrlNavigator *mUrlNavigator = nullptr;
     ThumbnailView *mThumbnailView = nullptr;
@@ -248,7 +257,8 @@ struct MainWindow::Private {
         connect(mContextManager, &ContextManager::currentUrlChanged, mFullScreenContent, &FullScreenContent::setCurrentUrl);
 
         mCentralSplitter = new Splitter(Qt::Horizontal, q);
-        q->setCentralWidget(mCentralSplitter);
+        q->Aero::WindowWithChin::setCentralWidget(mCentralSplitter);
+
 
         // Left side of splitter
         mSideBar = new SideBar(mCentralSplitter);
@@ -268,6 +278,20 @@ struct MainWindow::Private {
         layout->addWidget(mViewStackedWidget);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
+
+        // Chin
+        QWidget *chin = q->chin();
+        mBottomControls = new Aero::SevenPhotoBottomControls(chin);
+        chin->setFixedHeight(57);
+
+        QHBoxLayout* bottomLayout = new QHBoxLayout(chin);
+        bottomLayout->setContentsMargins(0, 0, 0, 0);
+        bottomLayout->setSpacing(0);
+
+        bottomLayout->addWidget(mBottomControls);
+        bottomLayout->setAlignment(mBottomControls, Qt::AlignHCenter | Qt::AlignTop);
+
+
         ////
 
         mStartSlideShowWhenDirListerCompleted = false;
@@ -1066,7 +1090,7 @@ struct MainWindow::Private {
 };
 
 MainWindow::MainWindow()
-    : KXmlGuiWindow()
+    : Aero::WindowWithChin()
     , d(new MainWindow::Private)
 {
     d->q = this;

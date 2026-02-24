@@ -3,13 +3,15 @@
 #include <QtWidgets>
 #include <QGridLayout>
 
+#include <KXmlGuiWindow>
+
 namespace Aero {
 
-class GlassWindow : public QMainWindow {
+class GlassWindow : public /*QMainWindow*/KXmlGuiWindow {
 public:
-    GlassWindow(QWidget* parent = nullptr);
+    GlassWindow();
 
-    void showEvent(QShowEvent* event) override;
+    void showEvent(QShowEvent* event);
 };
 
 class WindowWithChin : public GlassWindow {
@@ -17,7 +19,7 @@ class WindowWithChin : public GlassWindow {
 	QWidget* bottomContainer;
 
 public:
-    WindowWithChin(QWidget* parent = nullptr);
+    WindowWithChin();
 
     QWidget *chin() const;
 
