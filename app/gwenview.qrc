@@ -2,4 +2,73 @@
 <qresource prefix="/kxmlgui5/gwenview">
 <file>gwenviewui.rc</file>
 </qresource>
+
+<qresource prefix="/aero_components/command_bar/">
+	<file alias="background">aero_components/res/command_bar/background.png</file>
+	<file alias="button_hover">aero_components/res/command_bar/button_hover.png</file>
+	<file alias="button_press">aero_components/res/command_bar/button_press.png</file>
+	<file alias="button_focus">aero_components/res/command_bar/button_focus.png</file>
+	<file alias="dropdown">aero_components/res/command_bar/dropdown.png</file>
+</qresource>
+<qresource prefix="/aero_components/bottom_controls/">
+	<file alias="left_edge">aero_components/res/bottom_controls/left_edge.png</file>
+	<file alias="right_edge">aero_components/res/bottom_controls/right_edge.png</file>
+	<file alias="separator">aero_components/res/bottom_controls/separator.png</file>
+	<file alias="bg">aero_components/res/bottom_controls/bg.png</file>
+	<file alias="slideshow_bg">aero_components/res/bottom_controls/slideshow_bg.png</file>
+</qresource>
+<qresource prefix="/aero_components/slideshow_button/">
+	<file alias="normal">aero_components/res/slideshow_button/normal.png</file>
+	<file alias="hover">aero_components/res/slideshow_button/hover.png</file>
+	<file alias="press">aero_components/res/slideshow_button/press.png</file>
+	<file alias="disabled">aero_components/res/slideshow_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/back_button/">
+	<file alias="normal">aero_components/res/back_button/normal.png</file>
+	<file alias="hover">aero_components/res/back_button/hover.png</file>
+	<file alias="press">aero_components/res/back_button/press.png</file>
+	<file alias="disabled">aero_components/res/back_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/forward_button/">
+	<file alias="normal">aero_components/res/forward_button/normal.png</file>
+	<file alias="hover">aero_components/res/forward_button/hover.png</file>
+	<file alias="press">aero_components/res/forward_button/press.png</file>
+	<file alias="disabled">aero_components/res/forward_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/delete_button/">
+	<file alias="normal">aero_components/res/delete_button/normal.png</file>
+	<file alias="hover">aero_components/res/delete_button/hover.png</file>
+	<file alias="press">aero_components/res/delete_button/press.png</file>
+	<file alias="disabled">aero_components/res/delete_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/fit_button/">
+	<file alias="normal">aero_components/res/fit_button/normal.png</file>
+	<file alias="hover">aero_components/res/fit_button/hover.png</file>
+	<file alias="press">aero_components/res/fit_button/press.png</file>
+	<file alias="disabled">aero_components/res/fit_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/actual_size_button/">
+	<file alias="normal">aero_components/res/actual_size_button/normal.png</file>
+	<file alias="hover">aero_components/res/actual_size_button/hover.png</file>
+	<file alias="press">aero_components/res/actual_size_button/press.png</file>
+	<file alias="disabled">aero_components/res/actual_size_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/rotate_cw_button/">
+	<file alias="normal">aero_components/res/rotate_cw_button/normal.png</file>
+	<file alias="hover">aero_components/res/rotate_cw_button/hover.png</file>
+	<file alias="press">aero_components/res/rotate_cw_button/press.png</file>
+	<file alias="disabled">aero_components/res/rotate_cw_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/rotate_ccw_button/">
+	<file alias="normal">aero_components/res/rotate_ccw_button/normal.png</file>
+	<file alias="hover">aero_components/res/rotate_ccw_button/hover.png</file>
+	<file alias="press">aero_components/res/rotate_ccw_button/press.png</file>
+	<file alias="disabled">aero_components/res/rotate_ccw_button/disabled.png</file>
+</qresource>
+<qresource prefix="/aero_components/zoom_button/">
+	<file alias="normal">aero_components/res/zoom_button/normal.png</file>
+	<file alias="hover">aero_components/res/zoom_button/hover.png</file>
+	<file alias="press">aero_components/res/zoom_button/press.png</file>
+	<file alias="disabled">aero_components/res/zoom_button/disabled.png</file>
+</qresource>
 </RCC>
