@@ -6,7 +6,7 @@ namespace Aero {
 
 void installStylesheet(QApplication *app) {
     app->setStyleSheet(
-        "#contentWidget { background: #eef3fa; }"
+        "#contentContainer { background: #eef3fa; }"
         "#mainToolBar { border-image: url(:/aero_components/command_bar/background) 1 1 1 1 none stretch; border-width: 1px; }"
         "#commandButton { background: transparent; outline: none; border: none; padding: 0 15px 0 15px; }"
         "#commandButton:focus { border-image: url(:/aero_components/command_bar/button_focus) 0 3 0 3; border-width: 0 3px 0 3px; }"

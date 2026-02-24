@@ -2,7 +2,7 @@
 
 using namespace Aero;
 
-GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QPixmap disabledImage, QString tooltipText, QWidget *parent) : QAbstractButton(parent) {
+GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QPixmap disabledImage, QString tooltipText, QWidget *parent) : QToolButton(parent) {
     this->idleImage = idleImage;
     this->hoverImage = hoverImage;
     this->pressImage = pressImage;
@@ -11,7 +11,7 @@ GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pres
     this->setup();
 }
 
-GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QPixmap disabledImage, QWidget *parent) : QAbstractButton(parent) {
+GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QPixmap disabledImage, QWidget *parent) : QToolButton(parent) {
     this->idleImage = idleImage;
     this->hoverImage = hoverImage;
     this->pressImage = pressImage;
@@ -19,21 +19,15 @@ GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pres
     this->setup();
 }
 
-GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QWidget *parent) : QAbstractButton(parent) {
+GlowingButton::GlowingButton(QPixmap idleImage, QPixmap hoverImage, QPixmap pressImage, QWidget *parent) : QToolButton(parent) {
     this->idleImage = idleImage;
     this->hoverImage = hoverImage;
     this->pressImage = pressImage;
     this->setup();
 }
 
-GlowingButton::GlowingButton(QWidget *parent) : QAbstractButton(parent) {
+GlowingButton::GlowingButton(QWidget *parent) : QToolButton(parent) {
     this->setup();
-}
-
-void GlowingButton::setDisabled(bool disable) {
-    QWidget::setDisabled(disable);
-    this->disabled = disable;
-    this->update();
 }
 
 void GlowingButton::setDrawIdleOnHover(bool drawIdle) {
@@ -61,7 +55,7 @@ void GlowingButton::paintEvent(QPaintEvent *event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, false);
 
-    if (this->disabled) {
+    if (!this->isEnabled()) {
         if (this->disabledImage.isNull()) {
             painter.drawPixmap(0, 0, this->width(), this->height(), idleImage);
         } else {

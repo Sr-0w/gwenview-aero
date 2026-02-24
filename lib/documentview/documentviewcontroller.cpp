@@ -346,7 +346,7 @@ void DocumentViewController::setZoomWidget(ZoomWidget *widget)
     d->mZoomWidget->setMaximumZoom(qreal(DocumentView::MaximumZoom));
 
     d->connectZoomWidget();
-    d->updateZoomWidgetVisibility();
+    // d->updateZoomWidgetVisibility();
 }
 
 ZoomWidget *DocumentViewController::zoomWidget() const

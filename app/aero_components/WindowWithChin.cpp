@@ -12,7 +12,7 @@ using namespace Aero;
 class InnerWindowFrame : public QWidget {
 public:
 	InnerWindowFrame(QWidget* parent = nullptr) : QWidget(parent) {
-		setAttribute(Qt::WA_TranslucentBackground);
+		// setAttribute(Qt::WA_TranslucentBackground);  // Idk what the point of a translucent bg was meant to be, content will always be opaque
 	}
 #ifndef Q_OS_WIN
 // only draw a custom border if not on windows
@@ -67,7 +67,7 @@ WindowWithChin::WindowWithChin() : GlassWindow() {
     containerLayout->setContentsMargins(0, 0, 0, 0);
     containerLayout->setSpacing(0);
 
-    InnerWindowFrame* contentContainer = new InnerWindowFrame(mainContainer);
+    QWidget* contentContainer = new InnerWindowFrame(mainContainer);
     contentContainer->setObjectName("contentContainer");
     contentContainer->setGeometry(0, 0, this->size().width(), this->size().height() - 57);
 

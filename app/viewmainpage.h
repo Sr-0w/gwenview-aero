@@ -42,6 +42,7 @@ class GvCore;
 class RasterImageView;
 class SlideShow;
 class ThumbnailBarView;
+class ZoomWidget;
 
 struct ViewMainPagePrivate;
 
@@ -106,6 +107,8 @@ public:
     DocumentView *documentView() const;
 
     QToolButton *toggleSideBarButton() const;
+
+    void setZoomWidget(ZoomWidget *zoomWidget);     // Necessary since we now create the ZoomWidget outside the MainPage view
 
     void showMessageWidget(QGraphicsWidget *, Qt::Alignment align = Qt::AlignHCenter | Qt::AlignTop);
 

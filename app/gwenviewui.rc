@@ -97,12 +97,9 @@
     <Action name="view" />
     <Action name="align_with_sidebar" />
     <Separator/>
-    <Action name="go_previous" />
-    <Action name="go_next" />
     <Action name="toggle_operations_sidebar" />
     <Action name="share" />
     <Spacer/>
-    <Action name="fullscreen" />
     <Action name="hamburger_menu"/>
 </ToolBar>
 <ActionProperties scheme="Default">

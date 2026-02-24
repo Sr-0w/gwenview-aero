@@ -102,6 +102,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "startmainpage.h"
 #include "thumbnailviewhelper.h"
 #include "aero_components/BottomControls.hpp"
+#include "aero_components/Stylesheet.hpp"
+
 #include <lib/archiveutils.h>
 #include <lib/contextmanager.h>
 #include <lib/disabledactionshortcutmonitor.h>
@@ -125,6 +127,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/thumbnailview/thumbnailbarview.h>
 #include <lib/thumbnailview/thumbnailview.h>
 #include <lib/urlutils.h>
+#include <lib/zoomwidget.h>
 
 namespace Gwenview
 {
@@ -279,19 +282,6 @@ struct MainWindow::Private {
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
 
-        // Chin
-        QWidget *chin = q->chin();
-        mBottomControls = new Aero::SevenPhotoBottomControls(chin);
-        chin->setFixedHeight(57);
-
-        QHBoxLayout* bottomLayout = new QHBoxLayout(chin);
-        bottomLayout->setContentsMargins(0, 0, 0, 0);
-        bottomLayout->setSpacing(0);
-
-        bottomLayout->addWidget(mBottomControls);
-        bottomLayout->setAlignment(mBottomControls, Qt::AlignHCenter | Qt::AlignTop);
-
-
         ////
 
         mStartSlideShowWhenDirListerCompleted = false;
@@ -316,6 +306,42 @@ struct MainWindow::Private {
         connect(mSaveBar, &SaveBar::goToUrl, q, &MainWindow::goToUrl);
 
         connect(mSlideShow, &SlideShow::goToUrl, q, &MainWindow::goToUrl);
+    }
+
+    void setupWindowChin() {
+        QWidget *chin = q->chin();
+        mBottomControls = new Aero::SevenPhotoBottomControls(chin);
+        chin->setFixedHeight(57);
+
+        QHBoxLayout* bottomLayout = new QHBoxLayout(chin);
+        bottomLayout->setContentsMargins(0, 0, 0, 0);
+        bottomLayout->setSpacing(0);
+
+        bottomLayout->addWidget(mBottomControls);
+        bottomLayout->setAlignment(mBottomControls, Qt::AlignHCenter | Qt::AlignTop);
+
+        mBottomControls->slideshowButton->setDefaultAction(q->actionCollection()->action("toggle_thumbnailbar"));  // KXMLGUIClient
+
+        mBottomControls->forwardButton->setDefaultAction(q->actionCollection()->action("go_next"));
+        mBottomControls->backButton->setDefaultAction(q->actionCollection()->action("go_previous"));
+
+        mBottomControls->rotateCCWButton->setDefaultAction(q->actionCollection()->action("rotate_left"));
+        mBottomControls->rotateCWButton->setDefaultAction(q->actionCollection()->action("rotate_right"));
+
+        mBottomControls->contentButton->setDefaultAction(q->actionCollection()->action("fullscreen"));
+        mBottomControls->deleteButton->setDefaultAction(q->actionCollection()->action("file_trash"));
+
+        // Zoom menu
+        auto zoomWidget = new ZoomWidget;
+        mViewMainPage->setZoomWidget(zoomWidget);
+
+        auto menu = new QMenu(mBottomControls->zoomButton);
+        auto action = new QWidgetAction(menu);
+        action->setDefaultWidget(zoomWidget);
+        menu->addAction(action);
+
+        mBottomControls->zoomButton->setMenu(menu);
+        mBottomControls->zoomButton->setPopupMode(QToolButton::InstantPopup);
     }
 
     void setupThumbnailView(QWidget *parent)
@@ -1093,6 +1119,8 @@ MainWindow::MainWindow()
     : Aero::WindowWithChin()
     , d(new MainWindow::Private)
 {
+    Aero::installStylesheet(qApp);
+
     d->q = this;
     d->mCurrentMainPageId = StartMainPageId;
     d->mDirModel = new SortedDirModel(this);
@@ -1108,6 +1136,7 @@ MainWindow::MainWindow()
     d->setupUndoActions();
     d->setupContextManagerItems();
     d->setupFullScreenContent();
+    d->setupWindowChin();
 
     d->updateActions();
     updatePreviousNextActions();

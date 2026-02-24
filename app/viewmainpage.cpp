@@ -64,7 +64,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/stylesheetutils.h>
 #include <lib/thumbnailview/thumbnailbarview.h>
 #include <lib/zoommode.h>
-#include <lib/zoomwidget.h>
 
 namespace Gwenview
 {
@@ -103,7 +102,7 @@ const int ViewMainPage::MaxViewCount = 6;
  * ||                                                                 ||
  * ||                                                                 ||
  * |+-mStatusBarContainer---------------------------------------------+|
- * ||[mToggleSideBarButton][mToggleThumbnailBarButton]   [mZoomWidget]||
+ * ||[mToggleSideBarButton][mToggleThumbnailBarButton]                ||
  * |+-----------------------------------------------------------------+|
  * +-------------------------------------------------------------------+
  */
@@ -120,7 +119,6 @@ struct ViewMainPagePrivate {
     DocumentViewSynchronizer *mSynchronizer = nullptr;
     QToolButton *mToggleSideBarButton = nullptr;
     QToolButton *mToggleThumbnailBarButton = nullptr;
-    ZoomWidget *mZoomWidget = nullptr;
     DocumentViewContainer *mDocumentViewContainer = nullptr;
     SlideContainer *mToolContainer = nullptr;
     QWidget *mStatusBarContainer = nullptr;
@@ -144,7 +142,6 @@ struct ViewMainPagePrivate {
         mStatusBarContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         mToggleSideBarButton = new StatusBarToolButton;
         mToggleThumbnailBarButton = new StatusBarToolButton;
-        mZoomWidget = new ZoomWidget;
         mSynchronizeCheckBox = new QCheckBox(i18n("Synchronize"));
         mSynchronizeCheckBox->hide();
         mDocumentCountLabel = new KSqueezedTextLabel;
@@ -168,7 +165,7 @@ struct ViewMainPagePrivate {
         // so its autohide feature works properly (stretch factor = 1)
         statusBarContainerLayout->addWidget(mDocumentCountLabel, 1);
         statusBarContainerLayout->addStretch();
-        statusBarContainerLayout->addWidget(mZoomWidget);
+        // statusBarContainerLayout->addWidget(mZoomWidget);
         //--
         mAdapterContainer = new QWidget;
 
@@ -210,7 +207,6 @@ struct ViewMainPagePrivate {
         viewMainPageLayout->addWidget(mStatusBarContainer);
         //--
         mDocumentViewController = new DocumentViewController(mActionCollection, q);
-        mDocumentViewController->setZoomWidget(mZoomWidget);
         mDocumentViewController->setToolContainer(mToolContainer);
         mSynchronizer = new DocumentViewSynchronizer(&mDocumentViews, q);
     }
@@ -889,6 +885,11 @@ void ViewMainPage::deselectView(DocumentView *view)
 QToolButton *ViewMainPage::toggleSideBarButton() const
 {
     return d->mToggleSideBarButton;
+}
+
+void ViewMainPage::setZoomWidget(ZoomWidget *zoomWidget)
+{
+    d->mDocumentViewController->setZoomWidget(zoomWidget);
 }
 
 void ViewMainPage::showMessageWidget(QGraphicsWidget *widget, Qt::Alignment align)
