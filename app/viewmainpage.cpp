@@ -27,6 +27,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <QMenu>
 #include <QShortcut>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QStackedLayout>
 
 // KF
 #include <KActionCategory>
@@ -117,8 +119,8 @@ struct ViewMainPagePrivate {
     DocumentViewController *mDocumentViewController = nullptr;
     QList<DocumentView *> mDocumentViews;
     DocumentViewSynchronizer *mSynchronizer = nullptr;
-    QToolButton *mToggleSideBarButton = nullptr;
-    QToolButton *mToggleThumbnailBarButton = nullptr;
+    QToolButton *mToggleSideBarButton = nullptr;    
+    // QToolButton *mToggleThumbnailBarButton = nullptsr;
     DocumentViewContainer *mDocumentViewContainer = nullptr;
     SlideContainer *mToolContainer = nullptr;
     QWidget *mStatusBarContainer = nullptr;
@@ -134,53 +136,39 @@ struct ViewMainPagePrivate {
 
     void setupWidgets()
     {
+        mAdapterContainer = new QWidget;
+
         mToolContainer = new SlideContainer;
         mToolContainer->setAutoFillBackground(true);
         mToolContainer->setBackgroundRole(QPalette::Mid);
         //--
-        mStatusBarContainer = new QWidget;
-        mStatusBarContainer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        mToggleSideBarButton = new StatusBarToolButton;
-        mToggleThumbnailBarButton = new StatusBarToolButton;
+
+        mToggleSideBarButton = new StatusBarToolButton; // FIXME: Kept around as dummy for src compat, not added to anything
+
         mSynchronizeCheckBox = new QCheckBox(i18n("Synchronize"));
         mSynchronizeCheckBox->hide();
-        mDocumentCountLabel = new KSqueezedTextLabel;
-        mDocumentCountLabel->setAlignment(Qt::AlignCenter);
-        mDocumentCountLabel->setTextElideMode(Qt::ElideRight);
-        QMargins labelMargins = mDocumentCountLabel->contentsMargins();
-        labelMargins.setLeft(15);
-        labelMargins.setRight(15);
-        mDocumentCountLabel->setContentsMargins(labelMargins);
 
-        auto statusBarContainerLayout = new QHBoxLayout(mStatusBarContainer);
-        // Use toolbar-like margins and spacing
-        int margins = q->style()->pixelMetric(QStyle::PM_ToolBarItemMargin) + q->style()->pixelMetric(QStyle::PM_ToolBarFrameWidth);
-        statusBarContainerLayout->setContentsMargins(margins, margins, margins, margins);
-        statusBarContainerLayout->setSpacing(q->style()->pixelMetric(QStyle::PM_ToolBarItemSpacing));
-        statusBarContainerLayout->addWidget(mToggleSideBarButton);
-        statusBarContainerLayout->addWidget(mToggleThumbnailBarButton);
-        statusBarContainerLayout->addStretch();
-        statusBarContainerLayout->addWidget(mSynchronizeCheckBox);
-        // Ensure document count label takes up all available space,
-        // so its autohide feature works properly (stretch factor = 1)
-        statusBarContainerLayout->addWidget(mDocumentCountLabel, 1);
-        statusBarContainerLayout->addStretch();
-        // statusBarContainerLayout->addWidget(mZoomWidget);
         //--
-        mAdapterContainer = new QWidget;
 
         auto adapterContainerLayout = new QVBoxLayout(mAdapterContainer);
         adapterContainerLayout->setContentsMargins(0, 0, 0, 0);
         adapterContainerLayout->setSpacing(0);
+
         mDocumentViewContainer = new DocumentViewContainer;
         mDocumentViewContainer->setAutoFillBackground(true);
         mDocumentViewContainer->setBackgroundRole(QPalette::Base);
         adapterContainerLayout->addWidget(mDocumentViewContainer);
-        adapterContainerLayout->addWidget(mToolContainer);
+
+        mSynchronizeCheckBox->setSizePolicy(QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Minimum);
+        mSynchronizeCheckBox->setWindowFlags(Qt::Widget);
+        mSynchronizeCheckBox->setParent(mAdapterContainer);
+        mSynchronizeCheckBox->adjustSize();
+        mSynchronizeCheckBox->move(8, 4);
+        mSynchronizeCheckBox->raise();
+
         //--
         mSpotlightMode = new SpotlightMode(mDocumentViewContainer, mActionCollection);
         adapterContainerLayout->addWidget(mDocumentViewContainer);
-        adapterContainerLayout->addWidget(mToolContainer);
         //--
         mThumbnailBar = new ThumbnailBarView;
         auto delegate = new ThumbnailBarItemDelegate(mThumbnailBar);
@@ -204,7 +192,7 @@ struct ViewMainPagePrivate {
         viewMainPageLayout->setContentsMargins(0, 0, 0, 0);
         viewMainPageLayout->setSpacing(0);
         viewMainPageLayout->addWidget(mThumbnailSplitter);
-        viewMainPageLayout->addWidget(mStatusBarContainer);
+
         //--
         mDocumentViewController = new DocumentViewController(mActionCollection, q);
         mDocumentViewController->setToolContainer(mToolContainer);
@@ -383,7 +371,6 @@ struct ViewMainPagePrivate {
         const int current = mThumbnailBar->currentIndex().row() + 1; // zero-based
         const int total = mThumbnailBar->model()->rowCount();
         const QString text = i18nc("@info:status %1 current document index, %2 total documents", "%1 of %2", current, total);
-        mDocumentCountLabel->setText(text);
     }
 };
 
@@ -416,7 +403,6 @@ ViewMainPage::ViewMainPage(QWidget *parent, SlideShow *slideShow, KActionCollect
     // clang-format on
     actionCollection->setDefaultShortcut(d->mToggleThumbnailBarAction, Qt::CTRL | Qt::Key_B);
     connect(d->mToggleThumbnailBarAction, &KToggleAction::triggered, this, &ViewMainPage::setThumbnailBarVisibility);
-    d->mToggleThumbnailBarButton->setDefaultAction(d->mToggleThumbnailBarAction);
     connect(d->mThumbnailSplitter, &QSplitter::splitterMoved, this, [this]() {
         // The splitter can be moved until the bar has a size of zero which makes it invisible.
         const bool isThumbnailBarVisible = d->mThumbnailSplitter->sizes().constLast() > 0;
@@ -508,12 +494,11 @@ void ViewMainPage::setThumbnailBarVisibility(bool visible)
 
 int ViewMainPage::statusBarHeight() const
 {
-    return d->mStatusBarContainer->height();
+    return 0;
 }
 
 void ViewMainPage::setStatusBarVisible(bool visible)
 {
-    d->mStatusBarContainer->setVisible(visible);
 }
 
 void ViewMainPage::setFullScreenMode(bool fullScreenMode)
@@ -740,7 +725,6 @@ void ViewMainPage::openUrls(const QList<QUrl> &allUrls, const QUrl &currentUrl)
     }
 
     d->updateDocumentCountLabel();
-    d->mDocumentCountLabel->setVisible(!d->mCompareMode);
 }
 
 void ViewMainPage::reload()

@@ -95,6 +95,7 @@
     <Separator/>
     <Action name="browse" />
     <Action name="view" />
+    <Action name="file_trash" />
     <Action name="align_with_sidebar" />
     <Separator/>
     <Action name="toggle_operations_sidebar" />
