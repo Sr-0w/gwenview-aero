@@ -62,6 +62,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <KProtocolManager>
 #include <KRecentFilesAction>
 #include <KStandardShortcut>
+#include <KSelectAction>
 #include <KToggleFullScreenAction>
 #include <KToolBar>
 #include <KToolBarPopupAction>
@@ -211,6 +212,7 @@ struct MainWindow::Private {
     bool mPreloadDirectionIsForward;
 
     QActionGroup *mViewModeActionGroup = nullptr;
+    KSelectAction *mViewModeAction = nullptr;
     KRecentFilesAction *mFileOpenRecentAction = nullptr;
     QAction *mBrowseAction = nullptr;
     QAction *mViewAction = nullptr;
@@ -465,9 +467,31 @@ struct MainWindow::Private {
         mViewAction->setIcon(QIcon::fromTheme(QStringLiteral("view-preview")));
         mViewAction->setCheckable(true);
 
-        mViewModeActionGroup = new QActionGroup(q);
-        mViewModeActionGroup->addAction(mBrowseAction);
-        mViewModeActionGroup->addAction(mViewAction);
+        mViewModeAction = static_cast<KSelectAction *>(view->addAction(QStringLiteral("select_view_mode"), new KSelectAction(actionCollection)));
+        mViewModeAction->setToolBarMode(KSelectAction::ToolBarMode::MenuMode);
+        mViewModeAction->setToolButtonPopupMode(QToolButton::MenuButtonPopup);
+        mViewModeAction->addAction(mBrowseAction);
+        mViewModeAction->addAction(mViewAction);
+
+        // connect(
+        //     mViewModeAction,
+        //     static_cast<void (KSelectAction::*)(QAction*)>(&KSelectAction::triggered),
+        //     [mViewModeAction = mViewModeAction](QAction *current) {
+        //         mViewModeAction->setIcon(current->icon());
+        //     }
+        // );
+
+        // auto tb = static_cast<QToolButton *>(mViewModeAction->associatedWidgets().first());
+        // auto acMenu = new QAction(tb);
+        // tb->setDefaultAction(acMenu);
+        // acMenu->setIcon(mViewAction->icon());
+        // connect(
+        //     acMenu,
+        //     &QAction::triggered,
+        //     tb, &QToolButton::showMenu
+        // );
+
+        mViewModeActionGroup = mViewModeAction->selectableActionGroup();
 
         connect(mViewModeActionGroup, &QActionGroup::triggered, q, &MainWindow::setActiveViewModeAction);
 
