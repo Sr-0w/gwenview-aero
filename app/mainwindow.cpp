@@ -132,8 +132,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/urlutils.h>
 #include <lib/zoomwidget.h>
 
-#include <iostream>
-
 namespace Gwenview
 {
 #undef ENABLE_LOG
@@ -602,17 +600,17 @@ struct MainWindow::Private {
         actionCollection->addAction(QStringLiteral("window-colorscheme-menu"), schemeMenu->menu()->menuAction());
 
 #if HAVE_PURPOSE
-        // mShareAction = new QWidgetAction(q);
-        // mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
+        mShareMenu = new Purpose::Menu(q);
+
         auto shareMenuButton = new Aero::CommandButton(i18nc("@action Share images", "Share"));
         shareMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        // mShareAction->setDefaultWidget(shareMenuButton);
-        
-        mShareAction = new KToolBarPopupAction(QIcon::fromTheme(QStringLiteral("document-share")), i18nc("@action Share images", "Share"), q);
-        actionCollection->addAction(QStringLiteral("share"), mShareAction);
+        shareMenuButton->setMenu(mShareMenu);
 
-        mShareMenu = new Purpose::Menu(q);
-        mShareAction->setMenu(mShareMenu);
+        mShareAction = new QWidgetAction(q);
+        mShareAction->setText(shareMenuButton->text());
+        mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
+        mShareAction->setDefaultWidget(shareMenuButton);
+        actionCollection->addAction(QStringLiteral("share"), mShareAction);
 
         connect(mShareMenu, &Purpose::Menu::finished, q, [this](const QJsonObject &output, int error, const QString &message) {
             if (error && error != KIO::ERR_USER_CANCELED) {
@@ -2271,37 +2269,6 @@ void MainWindow::onFocusChanged(QWidget *old, QWidget *now)
             d->setScreenSaverEnabled(true);
         }
     }
-}
-
-QAction* MainWindow::createCustomElement(QWidget *parent,
-                                         int index,
-                                         const QDomElement &element)
-{
-    std::cout << element.tagName().toUtf8().toStdString() << std::endl;
-    if (element.tagName() != QLatin1String("Action"))
-        return KXMLGUIBuilder::createCustomElement(parent, index, element);
-
-    std::cout << "B\n";
-    const QString name = element.attribute(QStringLiteral("name"));
-    QAction *action = actionCollection()->action(name);
-    if (!action)
-        return KXMLGUIBuilder::createCustomElement(parent, index, element);
-
-    if (auto *popup = qobject_cast<KToolBarPopupAction*>(action)) {
-        // auto *button = new QToolButton(parent);
-        // button->setPopupMode(QToolButton::MenuButtonPopup);
-        // button->setDefaultAction(popup);
-
-        auto *widget = new QLabel(name, parent);
-
-        auto *widgetAction = new QWidgetAction(parent);
-        widgetAction->setDefaultWidget(widget);
-        std::cout << "Returning WIDGET_ACTION\n";
-        return widgetAction;
-    }
-
-    std::cout << "Returning NORMAL\n";
-    return KXMLGUIBuilder::createCustomElement(parent, index, element);
 }
 
 } // namespace

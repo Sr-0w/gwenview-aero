@@ -158,10 +158,6 @@ private:
 
     void folderViewUrlChanged(const QUrl &url);
     void syncSortOrder(const QUrl &url);
-
-    QAction* createCustomElement(QWidget *parent,
-                                  int index,
-                                  const QDomElement &element) override;     // This is for creating widgets representing actions to go in the toolbar.
 };
 
 } // namespace
