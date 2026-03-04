@@ -132,45 +132,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/urlutils.h>
 #include <lib/zoomwidget.h>
 
-// static QWidgetAction *aeroToolButtonForAction(KSelectAction *action)
-// {
-//     mShareMenu = new Purpose::Menu(q);
-
-//     auto shareMenuButton = new Aero::CommandButton(i18nc("@action Share images", "Share"));
-//     shareMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
-//     shareMenuButton->setMenu(mShareMenu);
-
-//     mShareAction = new QWidgetAction(q);
-//     mShareAction->setText(shareMenuButton->text());
-//     mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
-//     mShareAction->setDefaultWidget(shareMenuButton);
-//     actionCollection->addAction(QStringLiteral("share"), mShareAction);
-// }
-
-class CustomHamburgerMenu : public KHamburgerMenu
-{
-    QToolButton *generalMenuButton;
-
-public:
-    CustomHamburgerMenu(QObject *parent = nullptr) : KHamburgerMenu(parent)
-    {}
-
-    QWidget *createWidget(QWidget *parent) override
-    {
-        generalMenuButton = new Aero::CommandButton(i18nc("@action App Menu", "Menu"), parent);
-        generalMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        generalMenuButton->setMenu(menu());
-
-        return generalMenuButton;
-    }
-
-    void setMenu(QMenu *menu) {
-        KHamburgerMenu::setMenu(menu);
-        if (generalMenuButton)
-            generalMenuButton->setMenu(menu);
-    }
-};
-
 namespace Gwenview
 {
 #undef ENABLE_LOG
@@ -676,7 +637,7 @@ struct MainWindow::Private {
         alignWithSideBarWidgetAction->setSideBar(mSideBar);
         actionCollection->addAction("align_with_sidebar", alignWithSideBarWidgetAction);
 
-        mHamburgerMenu = static_cast<KHamburgerMenu *>(actionCollection->addAction("hamburger_menu", new CustomHamburgerMenu(actionCollection)));//KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection);
+        mHamburgerMenu = KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection);
         mHamburgerMenu->setShowMenuBarAction(mShowMenuBarAction);
         mHamburgerMenu->setMenuBar(q->menuBar());
         connect(mHamburgerMenu, &KHamburgerMenu::aboutToShowMenu, q, [this]() {
@@ -944,6 +905,28 @@ struct MainWindow::Private {
         actionCollection->action(QStringLiteral("file_print"))->setEnabled(isRasterImage);
         actionCollection->action(QStringLiteral("file_print_preview"))->setEnabled(isRasterImage);
 
+        auto printButton = addAeroButtonAction(
+            QStringLiteral("file_print_shortcut"),
+            i18nc("@action Print", "Print…"),
+            actionCollection
+        );
+        printButton->setDefaultAction(
+            actionCollection->action(QStringLiteral("file_print"))
+        );
+
+        auto editButton = addAeroButtonAction(
+            QStringLiteral("toggle_operations_sidebar_shortcut"),
+            i18nc("@action Toggle operations sidebar shortcut", "Edit…"),
+            actionCollection
+        );
+        connect(
+            editButton,
+            &QAbstractButton::clicked,
+            actionCollection->action(QStringLiteral("toggle_operations_sidebar")),
+            &QAction::trigger
+        );
+
+
 #if HAVE_PURPOSE
         const KFileItemList selectedFiles = mContextManager->selectedFileItemList();
 
@@ -1124,6 +1107,19 @@ struct MainWindow::Private {
         } else if (mCurrentMainPageId == StartMainPageId) {
             assignThumbnailProviderToThumbnailView(mStartMainPage->recentFoldersView());
         }
+    }
+
+    Aero::CommandButton *addAeroButtonAction(QString actName, QString buttonText, KActionCollection *ac)
+    {
+        auto menuButton = new Aero::CommandButton(buttonText);
+        menuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+
+        auto action = new QWidgetAction(q);
+        action->setText(menuButton->text());
+        action->setDefaultWidget(menuButton);
+        ac->addAction(actName, action);
+
+        return menuButton;
     }
 
     enum class ShowPreview {

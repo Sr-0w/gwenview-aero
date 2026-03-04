@@ -93,11 +93,12 @@
     <text>Main Toolbar</text>
     <Action name="go_start_page" />
     <Separator/>
-    <Action name="hamburger_menu"/>
-    <Action name="general_menu" />
     <Action name="share" />
+    <Action name="file_print_shortcut" />
+    <Action name="toggle_operations_sidebar_shortcut" />
     <Spacer/>
     <Action name="select_view_mode" />
+    <Action name="hamburger_menu"/>
 </ToolBar>
 <ActionProperties scheme="Default">
     <Action priority="0" name="fullscreen"/>
