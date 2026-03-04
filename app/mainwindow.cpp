@@ -147,6 +147,30 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 //     actionCollection->addAction(QStringLiteral("share"), mShareAction);
 // }
 
+class CustomHamburgerMenu : public KHamburgerMenu
+{
+    QToolButton *generalMenuButton;
+
+public:
+    CustomHamburgerMenu(QObject *parent = nullptr) : KHamburgerMenu(parent)
+    {}
+
+    QWidget *createWidget(QWidget *parent) override
+    {
+        generalMenuButton = new Aero::CommandButton(i18nc("@action App Menu", "Menu"), parent);
+        generalMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        generalMenuButton->setMenu(menu());
+
+        return generalMenuButton;
+    }
+
+    void setMenu(QMenu *menu) {
+        KHamburgerMenu::setMenu(menu);
+        if (generalMenuButton)
+            generalMenuButton->setMenu(menu);
+    }
+};
+
 namespace Gwenview
 {
 #undef ENABLE_LOG
@@ -616,6 +640,7 @@ struct MainWindow::Private {
 
 #if HAVE_PURPOSE
         mShareMenu = new Purpose::Menu(q);
+        mShareMenu->setTitle(i18nc("@action Share images", "Share"));
 
         auto shareMenuButton = new Aero::CommandButton(i18nc("@action Share images", "Share"));
         shareMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
@@ -651,11 +676,12 @@ struct MainWindow::Private {
         alignWithSideBarWidgetAction->setSideBar(mSideBar);
         actionCollection->addAction("align_with_sidebar", alignWithSideBarWidgetAction);
 
-        mHamburgerMenu = KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection);
+        mHamburgerMenu = static_cast<KHamburgerMenu *>(actionCollection->addAction("hamburger_menu", new CustomHamburgerMenu(actionCollection)));//KStandardAction::hamburgerMenu(nullptr, nullptr, actionCollection);
         mHamburgerMenu->setShowMenuBarAction(mShowMenuBarAction);
         mHamburgerMenu->setMenuBar(q->menuBar());
         connect(mHamburgerMenu, &KHamburgerMenu::aboutToShowMenu, q, [this]() {
             this->updateHamburgerMenu();
+
             // Immediately disconnect. We only need to run this once, but on demand.
             // NOTE: The nullptr at the end disconnects all connections between
             // q and mHamburgerMenu's aboutToShowMenu signal.
@@ -683,9 +709,6 @@ struct MainWindow::Private {
         menu->addAction(mFullScreenAction);
         menu->addAction(mToggleSlideShowAction);
         menu->addSeparator();
-#if HAVE_PURPOSE
-        menu->addMenu(mShareMenu);
-#endif
         auto configureMenu = new QMenu(i18nc("@title:menu submenu for actions that open configuration dialogs", "Configure"));
         configureMenu->addAction(actionCollection->action(QStringLiteral("options_configure_keybinding")));
         configureMenu->addAction(actionCollection->action(QStringLiteral("options_configure_toolbars")));

@@ -91,9 +91,10 @@
 
 <ToolBar name="mainToolBar" noMerge="1">
     <text>Main Toolbar</text>
-    <Action name="go_start_page_button" />
+    <Action name="go_start_page" />
     <Separator/>
     <Action name="hamburger_menu"/>
+    <Action name="general_menu" />
     <Action name="share" />
     <Spacer/>
     <Action name="select_view_mode" />
