@@ -91,12 +91,12 @@
 
 <ToolBar name="mainToolBar" noMerge="1">
     <text>Main Toolbar</text>
-    <Action name="go_start_page" />
+    <Action name="go_start_page_button" />
     <Separator/>
+    <Action name="hamburger_menu"/>
     <Action name="share" />
     <Spacer/>
     <Action name="select_view_mode" />
-    <Action name="hamburger_menu"/>
 </ToolBar>
 <ActionProperties scheme="Default">
     <Action priority="0" name="fullscreen"/>

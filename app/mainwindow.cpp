@@ -132,6 +132,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/urlutils.h>
 #include <lib/zoomwidget.h>
 
+// static QWidgetAction *aeroToolButtonForAction(KSelectAction *action)
+// {
+//     mShareMenu = new Purpose::Menu(q);
+
+//     auto shareMenuButton = new Aero::CommandButton(i18nc("@action Share images", "Share"));
+//     shareMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+//     shareMenuButton->setMenu(mShareMenu);
+
+//     mShareAction = new QWidgetAction(q);
+//     mShareAction->setText(shareMenuButton->text());
+//     mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
+//     mShareAction->setDefaultWidget(shareMenuButton);
+//     actionCollection->addAction(QStringLiteral("share"), mShareAction);
+// }
+
 namespace Gwenview
 {
 #undef ENABLE_LOG
@@ -552,9 +567,17 @@ struct MainWindow::Private {
         action = view->addAction("go_start_page", q, SLOT(showStartMainPage()));
         action->setPriority(QAction::LowPriority);
         action->setIcon(QIcon::fromTheme(QStringLiteral("go-home")));
-        action->setText(i18nc("@action", "Start Page"));
+        action->setText(i18nc("@action", "Home"));
         action->setToolTip(i18nc("@info:tooltip", "Open the start page"));
         actionCollection->setDefaultShortcuts(action, KStandardShortcut::home());
+
+        auto homeButton = new Aero::CommandButton();
+        homeButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        homeButton->setDefaultAction(action);
+
+        auto homeButtonAction = new QWidgetAction(q);
+        homeButtonAction->setDefaultWidget(homeButton);
+        actionCollection->addAction(QStringLiteral("go_start_page_button"), homeButtonAction);
 
         mToggleSideBarAction = view->add<KToggleAction>(QStringLiteral("toggle_sidebar"));
         connect(mToggleSideBarAction, &KToggleAction::triggered, q, &MainWindow::toggleSideBar);
@@ -607,7 +630,7 @@ struct MainWindow::Private {
         shareMenuButton->setMenu(mShareMenu);
 
         mShareAction = new QWidgetAction(q);
-        mShareAction->setText(shareMenuButton->text());
+        mShareAction->setIconText(shareMenuButton->text());
         mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
         mShareAction->setDefaultWidget(shareMenuButton);
         actionCollection->addAction(QStringLiteral("share"), mShareAction);
