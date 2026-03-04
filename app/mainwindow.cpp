@@ -567,17 +567,9 @@ struct MainWindow::Private {
         action = view->addAction("go_start_page", q, SLOT(showStartMainPage()));
         action->setPriority(QAction::LowPriority);
         action->setIcon(QIcon::fromTheme(QStringLiteral("go-home")));
-        action->setText(i18nc("@action", "Home"));
+        action->setText(i18nc("@action", "Start Page"));
         action->setToolTip(i18nc("@info:tooltip", "Open the start page"));
         actionCollection->setDefaultShortcuts(action, KStandardShortcut::home());
-
-        auto homeButton = new Aero::CommandButton();
-        homeButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        homeButton->setDefaultAction(action);
-
-        auto homeButtonAction = new QWidgetAction(q);
-        homeButtonAction->setDefaultWidget(homeButton);
-        actionCollection->addAction(QStringLiteral("go_start_page_button"), homeButtonAction);
 
         mToggleSideBarAction = view->add<KToggleAction>(QStringLiteral("toggle_sidebar"));
         connect(mToggleSideBarAction, &KToggleAction::triggered, q, &MainWindow::toggleSideBar);
