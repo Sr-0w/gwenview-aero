@@ -11,7 +11,7 @@ class GlassWindow : public /*QMainWindow*/KXmlGuiWindow {
 public:
     GlassWindow();
 
-    void showEvent(QShowEvent* event);
+    void showEvent(QShowEvent* event) override;
 };
 
 class WindowWithChin : public GlassWindow {

@@ -38,6 +38,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <QTimer>
 #include <QUndoGroup>
 #include <QUrl>
+#include <QDomElement>
 #include <QVBoxLayout>
 
 #ifdef Q_OS_OSX
@@ -103,6 +104,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "startmainpage.h"
 #include "thumbnailviewhelper.h"
 #include "aero_components/BottomControls.hpp"
+#include "aero_components/CommandButton.hpp"
 #include "aero_components/Stylesheet.hpp"
 
 #include <lib/archiveutils.h>
@@ -129,6 +131,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <lib/thumbnailview/thumbnailview.h>
 #include <lib/urlutils.h>
 #include <lib/zoomwidget.h>
+
+#include <iostream>
 
 namespace Gwenview
 {
@@ -231,7 +235,7 @@ struct MainWindow::Private {
     QPointer<HudButtonBox> hudButtonBox = nullptr;
 #if HAVE_PURPOSE
     Purpose::Menu *mShareMenu = nullptr;
-    KToolBarPopupAction *mShareAction = nullptr;
+    QWidgetAction *mShareAction = nullptr;
 #endif
     KHamburgerMenu *mHamburgerMenu = nullptr;
 
@@ -467,33 +471,37 @@ struct MainWindow::Private {
         mViewAction->setIcon(QIcon::fromTheme(QStringLiteral("view-preview")));
         mViewAction->setCheckable(true);
 
-        mViewModeAction = static_cast<KSelectAction *>(view->addAction(QStringLiteral("select_view_mode"), new KSelectAction(actionCollection)));
+        mViewModeAction = static_cast<KSelectAction *>(view->addAction(
+            QStringLiteral("select_view_mode"),
+            new KSelectAction(/*i18nc("@action:intoolbar Select current view mode", "Current View"),*/ actionCollection)
+        ));
         mViewModeAction->setToolBarMode(KSelectAction::ToolBarMode::MenuMode);
         mViewModeAction->setToolButtonPopupMode(QToolButton::MenuButtonPopup);
         mViewModeAction->addAction(mBrowseAction);
         mViewModeAction->addAction(mViewAction);
 
-        // connect(
-        //     mViewModeAction,
-        //     static_cast<void (KSelectAction::*)(QAction*)>(&KSelectAction::triggered),
-        //     [mViewModeAction = mViewModeAction](QAction *current) {
-        //         mViewModeAction->setIcon(current->icon());
-        //     }
-        // );
-
-        // auto tb = static_cast<QToolButton *>(mViewModeAction->associatedWidgets().first());
-        // auto acMenu = new QAction(tb);
-        // tb->setDefaultAction(acMenu);
-        // acMenu->setIcon(mViewAction->icon());
-        // connect(
-        //     acMenu,
-        //     &QAction::triggered,
-        //     tb, &QToolButton::showMenu
-        // );
+        // setToolButtonStyle(Qt::ToolButtonIconOnly);
 
         mViewModeActionGroup = mViewModeAction->selectableActionGroup();
 
         connect(mViewModeActionGroup, &QActionGroup::triggered, q, &MainWindow::setActiveViewModeAction);
+
+        connect(
+            mViewModeActionGroup,
+            &QActionGroup::triggered,
+            [mViewModeAction = mViewModeAction](QAction *current) {
+                mViewModeAction->setIcon(current->icon());
+            }
+        );
+
+        // connect(
+        //     mViewModeAction,
+        //     &QAction::triggered,
+        //     [mViewModeAction = mViewModeAction](bool) {
+        //         if (mViewModeAction->associatedWidgets().first())
+        //             static_cast<QToolButton *>(mViewModeAction->associatedWidgets().first())->showMenu();
+        //     }
+        // );
 
         mFullScreenAction = KStandardAction::fullScreen(q, &MainWindow::toggleFullScreen, q, actionCollection);
         QList<QKeySequence> shortcuts = mFullScreenAction->shortcuts();
@@ -594,10 +602,15 @@ struct MainWindow::Private {
         actionCollection->addAction(QStringLiteral("window-colorscheme-menu"), schemeMenu->menu()->menuAction());
 
 #if HAVE_PURPOSE
+        // mShareAction = new QWidgetAction(q);
+        // mShareAction->setIcon(QIcon::fromTheme(QStringLiteral("document-share")));
+        auto shareMenuButton = new Aero::CommandButton(i18nc("@action Share images", "Share"));
+        shareMenuButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        // mShareAction->setDefaultWidget(shareMenuButton);
+        
         mShareAction = new KToolBarPopupAction(QIcon::fromTheme(QStringLiteral("document-share")), i18nc("@action Share images", "Share"), q);
-
-        mShareAction->setPopupMode(KToolBarPopupAction::InstantPopup);
         actionCollection->addAction(QStringLiteral("share"), mShareAction);
+
         mShareMenu = new Purpose::Menu(q);
         mShareAction->setMenu(mShareMenu);
 
@@ -2258,6 +2271,37 @@ void MainWindow::onFocusChanged(QWidget *old, QWidget *now)
             d->setScreenSaverEnabled(true);
         }
     }
+}
+
+QAction* MainWindow::createCustomElement(QWidget *parent,
+                                         int index,
+                                         const QDomElement &element)
+{
+    std::cout << element.tagName().toUtf8().toStdString() << std::endl;
+    if (element.tagName() != QLatin1String("Action"))
+        return KXMLGUIBuilder::createCustomElement(parent, index, element);
+
+    std::cout << "B\n";
+    const QString name = element.attribute(QStringLiteral("name"));
+    QAction *action = actionCollection()->action(name);
+    if (!action)
+        return KXMLGUIBuilder::createCustomElement(parent, index, element);
+
+    if (auto *popup = qobject_cast<KToolBarPopupAction*>(action)) {
+        // auto *button = new QToolButton(parent);
+        // button->setPopupMode(QToolButton::MenuButtonPopup);
+        // button->setDefaultAction(popup);
+
+        auto *widget = new QLabel(name, parent);
+
+        auto *widgetAction = new QWidgetAction(parent);
+        widgetAction->setDefaultWidget(widget);
+        std::cout << "Returning WIDGET_ACTION\n";
+        return widgetAction;
+    }
+
+    std::cout << "Returning NORMAL\n";
+    return KXMLGUIBuilder::createCustomElement(parent, index, element);
 }
 
 } // namespace
