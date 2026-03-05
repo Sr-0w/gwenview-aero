@@ -1,4 +1,14 @@
-# <img src="logo.png" width="48"/>Gwenview 
+## Aero fork
+
+![screenshot](screenshot.png)
+
+This is a downstream fork of Gwenview that incorporates Aero UI elements in order to replicate the Windows 7 photo viewer to a reasonable extent.
+The fork should be thought of as a patch to be applied to the upstream release, and map all existing app functions onto the Windows-esque UI. Upstream code should be deleted only where strictly necessary (can be left redundant).
+The goal here is to git-rebase this fork every time a new release of Gwenview comes out.
+
+---
+
+# <img src="logo.png" width="48"/>Gwenview
 
 Gwenview is a fast and easy to use image viewer by KDE, ideal for browsing and displaying a collection of images.
 
