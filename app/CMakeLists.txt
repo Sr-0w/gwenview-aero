@@ -66,9 +66,6 @@ set(gwenview_SRCS
     aero_components/CommandButton.hpp
     aero_components/GlowingButton.cpp
     aero_components/GlowingButton.hpp
-    aero_components/Stylesheet.hpp
-    aero_components/WindowWithChin.cpp
-    aero_components/WindowWithChin.hpp
     )
 ecm_qt_declare_logging_category(gwenview_SRCS HEADER gwenview_app_debug.h IDENTIFIER GWENVIEW_APP_LOG CATEGORY_NAME org.kde.kdegraphics.gwenview.app DESCRIPTION "gwenview app (kdegraphics)" EXPORT GWENVIEW)
 # need by GV_RETURN_VALUE_IF_FAIL
@@ -113,6 +110,7 @@ target_link_libraries(gwenview
     KF6::WidgetsAddons
     KF6::GuiAddons
     KF6::Crash
+    AeroQt
     gwenviewlib
     )
 

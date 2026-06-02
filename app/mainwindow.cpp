@@ -72,6 +72,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include <KXMLGUIFactory>
 #include <kwidgetsaddons_version.h>
 #include <kxmlgui_version.h>
+#include <AeroQt/insetwindow.h>
+#include <AeroQt/stylesheet.h>
 #ifndef GWENVIEW_SEMANTICINFO_BACKEND_NONE
 #include "lib/semanticinfo/semanticinfodirmodel.h"
 #endif
@@ -105,7 +107,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "thumbnailviewhelper.h"
 #include "aero_components/BottomControls.hpp"
 #include "aero_components/CommandButton.hpp"
-#include "aero_components/Stylesheet.hpp"
 
 #include <lib/archiveutils.h>
 #include <lib/contextmanager.h>
@@ -264,7 +265,7 @@ struct MainWindow::Private {
         connect(mContextManager, &ContextManager::currentUrlChanged, mFullScreenContent, &FullScreenContent::setCurrentUrl);
 
         mCentralSplitter = new Splitter(Qt::Horizontal, q);
-        q->Aero::WindowWithChin::setCentralWidget(mCentralSplitter);
+        q->setCentralWidget(mCentralSplitter);
 
 
         // Left side of splitter
@@ -312,10 +313,9 @@ struct MainWindow::Private {
         connect(mSlideShow, &SlideShow::goToUrl, q, &MainWindow::goToUrl);
     }
 
-    void setupWindowChin() {
-        QWidget *chin = q->chin();
-        mBottomControls = new Aero::SevenPhotoBottomControls(chin);
-        chin->setFixedHeight(57);
+    QWidget *createBottomArea() {
+        QWidget *chin = new QWidget;
+        mBottomControls = new Aero::SevenPhotoBottomControls(nullptr);
 
         QHBoxLayout* bottomLayout = new QHBoxLayout(chin);
         bottomLayout->setContentsMargins(0, 0, 0, 0);
@@ -346,6 +346,8 @@ struct MainWindow::Private {
 
         mBottomControls->zoomButton->setMenu(menu);
         mBottomControls->zoomButton->setPopupMode(QToolButton::InstantPopup);
+
+        return chin;
     }
 
     void setupThumbnailView(QWidget *parent)
@@ -1185,10 +1187,10 @@ struct MainWindow::Private {
 };
 
 MainWindow::MainWindow()
-    : Aero::WindowWithChin()
+    : KXmlGuiWindow()
     , d(new MainWindow::Private)
 {
-    Aero::installStylesheet(qApp);
+    Aero::registerStylesheet(qApp);
 
     d->q = this;
     d->mCurrentMainPageId = StartMainPageId;
@@ -1205,13 +1207,14 @@ MainWindow::MainWindow()
     d->setupUndoActions();
     d->setupContextManagerItems();
     d->setupFullScreenContent();
-    d->setupWindowChin();
 
     d->updateActions();
     updatePreviousNextActions();
 
     createGUI();
     loadConfig();
+
+    Aero::makeInsetWindow(this, nullptr, d->createBottomArea(), nullptr);
 
     QImageReader::setAllocationLimit(2000);
 

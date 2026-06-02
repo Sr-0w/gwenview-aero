@@ -102,6 +102,8 @@ ecm_set_disabled_deprecation_versions(QT 5.14.0 KF 5.99.0
 
 add_definitions(-DQT_NO_FOREACH)
 
+find_package(AeroQt REQUIRED)
+
 ## Dependencies
 find_package(JPEG)
 set_package_properties(JPEG PROPERTIES URL "http://libjpeg.sourceforge.net/" DESCRIPTION "JPEG image manipulation support" TYPE REQUIRED)

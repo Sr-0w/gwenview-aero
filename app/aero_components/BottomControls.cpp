@@ -3,8 +3,7 @@
 using namespace Aero;
 
 BottomControlsContainer::BottomControlsContainer(QWidget *parent) : QWidget(parent) {
-    this->setObjectName("bottomControlsContainer");
-    this->setFixedSize(406, 57);
+    setObjectName("bottomControlsContainer");
 }
 
 void BottomControlsContainer::paintEvent(QPaintEvent *event) {
@@ -18,6 +17,11 @@ void BottomControlsContainer::paintEvent(QPaintEvent *event) {
     painter.drawPixmap(223, 13, 167, 33, QPixmap(":/aero_components/bottom_controls/bg"));
 
     painter.drawPixmap(356, 19, QPixmap(":/aero_components/bottom_controls/separator"));
+}
+
+QSize BottomControlsContainer::sizeHint() const
+{
+    return QSize(406, 57);
 }
 
 SevenPhotoBottomControls::SevenPhotoBottomControls(QWidget *parent) : BottomControlsContainer(parent) {

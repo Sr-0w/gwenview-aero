@@ -6,6 +6,8 @@ This is a downstream fork of Gwenview that incorporates Aero UI elements in orde
 The fork should be thought of as a patch to be applied to the upstream release, and map all existing app functions onto the Windows-esque UI. Upstream code should be deleted only where strictly necessary (can be left redundant).
 The goal here is to git-rebase this fork every time a new release of Gwenview comes out.
 
+The Aero fork of this app depends on [`libAeroQt`](https://gitgud.io/atmk/libaero-qt), be sure to install it before building.
+
 ---
 
 # <img src="logo.png" width="48"/>Gwenview
