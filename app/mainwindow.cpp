@@ -337,6 +337,7 @@ struct MainWindow::Private {
 
         // Zoom menu
         auto zoomWidget = new ZoomWidget;
+        zoomWidget->setContentsMargins(QMargins(4, 4, 4, 4));
         mViewMainPage->setZoomWidget(zoomWidget);
 
         auto menu = new QMenu(mBottomControls->zoomButton);
@@ -1214,7 +1215,7 @@ MainWindow::MainWindow()
     createGUI();
     loadConfig();
 
-    Aero::makeInsetWindow(this, nullptr, d->createBottomArea(), nullptr);
+    Aero::makeInsetWindow(this, nullptr, nullptr, d->createBottomArea());
 
     QImageReader::setAllocationLimit(2000);
 
