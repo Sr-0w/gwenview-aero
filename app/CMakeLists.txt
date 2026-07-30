@@ -110,7 +110,7 @@ target_link_libraries(gwenview
     KF6::WidgetsAddons
     KF6::GuiAddons
     KF6::Crash
-    AeroQt
+    AeroQt::AeroQt
     gwenviewlib
     )
 
